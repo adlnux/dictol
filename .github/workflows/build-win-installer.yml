@@ -1,4 +1,4 @@
-name: Build Dictol Windows NSIS Installer (no force sign)
+name: Build Dictol Windows NSIS Installer
 run-name: Build Dictol Windows NSIS Installer x64
 on:
   workflow_dispatch:
@@ -36,15 +36,6 @@ jobs:
             crates
           key: "dictol-rust-win-installer"
 
-      - name: Show Rust cache status
-        run: |
-          Write-Host "Cache hit? ${{ steps.rustcache.outputs.cache-hit }}"
-          if("${{ steps.rustcache.outputs.cache-hit }}" -eq "true"){
-            Write-Host "✅ Rust缓存命中，增量编译"
-          }else{
-            Write-Host "❌ Rust缓存未命中，完整编译Rust模块"
-          }
-
       - name: Cache Electron Builder binaries
         id: electroncache
         uses: actions/cache@v4
@@ -69,21 +60,12 @@ jobs:
       - name: Step3 electron‑vite frontend build
         run: npx electron-vite build
 
-      - name: Diagnose native module files
-        run: |
-          Write-Host "==== crates/target/release ===="
-          if(Test-Path ./crates/target/release){
-            Get-ChildItem ./crates/target/release/*.node
-          }
-          Write-Host "==== node_modules/@dictol ===="
-          if(Test-Path ./node_modules/@dictol){
-            Get-ChildItem ./node_modules/@dictol -Recurse *.node
-          }
+      - name: Inject forceCodeSigning: false into builder config
+        run: Add-Content electron-builder.yml "`nforceCodeSigning: false"
         shell: pwsh
 
-      # 重点：增加 -c.forceCodeSigning=false 覆盖强制签名
       - name: Build Windows NSIS installer
-        run: npx electron-builder --win nsis -c.forceCodeSigning=false
+        run: npx electron-builder --win nsis
 
       - name: Print installer file info
         run: |
