@@ -2,7 +2,7 @@ name: Build Dictol Windows NSIS Installer
 run-name: Build Dictol Windows NSIS Installer x64
 on:
   workflow_dispatch:
-  
+
 jobs:
   build-windows-installer:
     runs-on: windows-2022
@@ -53,6 +53,7 @@ jobs:
         run: |
           if(Test-Path dist)  { Remove-Item dist  -Recurse -Force }
           if(Test-Path release){ Remove-Item release -Recurse -Force }
+        shell: pwsh
 
       - name: Step1 Build Rust native module
         run: npm run native:build
@@ -60,12 +61,13 @@ jobs:
       - name: Step3 electron‑vite frontend build
         run: npx electron-vite build
 
-      - name: Inject forceCodeSigning: false into builder config
-        run: Add-Content electron-builder.yml "`nforceCodeSigning: false"
+      - name: Write override config
+        run: |
+          echo "forceCodeSigning: false" | Out-File override-builder.yml -Encoding utf8
         shell: pwsh
 
       - name: Build Windows NSIS installer
-        run: npx electron-builder --win nsis
+        run: npx electron-builder --win nsis --config override-builder.yml
 
       - name: Print installer file info
         run: |
@@ -83,5 +85,5 @@ jobs:
         uses: actions/upload-artifact@v4
         if: success() || failure()
         with:
-          name: Dictol‑Windows‑NSIS‑Installer‑x64
+          name: Dictol-Windows-NSIS-Installer-x64
           path: dist/*.exe
