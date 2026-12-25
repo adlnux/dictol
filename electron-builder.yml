@@ -73,6 +73,7 @@ extraResources:
     to: sqlite-simple
   - from: native/hunspell/licenses
     to: licenses/hunspell
+forceCodeSigning: false
 win:
   executableName: dictol
   icon: build/icon.ico
