@@ -2,6 +2,7 @@ name: Build Dictol Windows NSIS Installer
 run-name: Build Dictol Windows NSIS Installer x64
 on:
   workflow_dispatch:
+  
 jobs:
   build-windows-installer:
     runs-on: windows-2022
