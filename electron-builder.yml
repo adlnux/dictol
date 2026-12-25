@@ -164,7 +164,7 @@ win:
     - .dll
     - .node
   signExecutable: true
-  forceCodeSigning: true
+  forceCodeSigning: false
 nsis:
   artifactName: ${name}-${version}-${arch}-setup.${ext}
   shortcutName: ${productName}
