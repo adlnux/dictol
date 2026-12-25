@@ -1,4 +1,4 @@
-name: Build Dictol Windows NSIS Installer
+name: Build Dictol Windows NSIS Installer (no force sign)
 run-name: Build Dictol Windows NSIS Installer x64
 on:
   workflow_dispatch:
@@ -63,19 +63,12 @@ jobs:
           if(Test-Path dist)  { Remove-Item dist  -Recurse -Force }
           if(Test-Path release){ Remove-Item release -Recurse -Force }
 
-      # 编译Rust原生词典模块
       - name: Step1 Build Rust native module
         run: npm run native:build
 
-      # 跳过typecheck类型检查，规避CI环境TS报错阻断构建
-      # - name: Step2 TypeCheck
-      #   run: npm run typecheck
-
-      # electron‑vite编译前端资源
       - name: Step3 electron‑vite frontend build
         run: npx electron-vite build
 
-      # 诊断：确认Rust .node原生模块已生成
       - name: Diagnose native module files
         run: |
           Write-Host "==== crates/target/release ===="
@@ -88,11 +81,10 @@ jobs:
           }
         shell: pwsh
 
-      # 核心：构建NSIS安装包
+      # 重点：增加 -c.forceCodeSigning=false 覆盖强制签名
       - name: Build Windows NSIS installer
-        run: npx electron-builder --win nsis
+        run: npx electron-builder --win nsis -c.forceCodeSigning=false
 
-      # 打印产物信息
       - name: Print installer file info
         run: |
           if(Test-Path dist){
@@ -105,7 +97,6 @@ jobs:
           }
         shell: pwsh
 
-      # 上传NSIS安装包artifact
       - name: Upload NSIS Installer Artifact
         uses: actions/upload-artifact@v4
         if: success() || failure()
